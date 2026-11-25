@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { --a: #C4B5FD; --m: #5B49C9; --prog: 0; --v: 0; }
+body { font-family: 'Zilla Slab', Georgia, serif; background: #0B0C1A; color: #F4F1E8; overflow-x: clip; }
+::selection { background: #FFE27A; color: #0B1020; }
+
+/* ---------- time-travel stages ---------- */
+.stage { position: relative; min-height: 100svh; display: grid; place-items: center; padding: 104px 22px 130px; overflow: hidden;
+  --p: 1; --q: 0; --d: 0; --c: 1; --s: 1; transition: opacity .35s; }
+.fx { width: 100%; max-width: 72rem; will-change: transform, opacity;
+  opacity: calc(var(--p) * (1 - var(--q))); filter: blur(calc(var(--q) * 8px));
+  transform: scale(calc(var(--s) * (1 + var(--q) * 1.1))); }
+
+.fixed-mode .stage { position: fixed; inset: 0; min-height: 0; padding: 0; }
+.fixed-mode .fx { position: absolute; left: 50%; top: calc(50% - 8px); translate: -50% -50%; width: min(72rem, calc(100% - 96px)); }
+.warping .stage { opacity: 0; transition: opacity .2s; }
+
+/* a phone held sideways is very short: nothing should be taller than the screen */
+@media (max-height: 460px) and (orientation: landscape) {
+  .stage { min-height: auto; padding: 86px 20px 104px; }
+  .flight-gap { height: 60vh; }
+}
+
+/* phones: the stretch between two stops where the rocket flies. Hidden on big screens, where stops are stacked. */
+.flight-gap { height: 85vh; }
+.fixed-mode .flight-gap { display: none; }
+
+/* each stop arrives differently (--p); every stop leaves by flying past the camera (--q) */
+[data-fx=zoom] .fx { transform: scale(calc(var(--s) * (.3 + .7 * var(--p)) * (1 + var(--q) * 1.1))); }
+[data-fx=flip] .fx { transform: perspective(1400px) rotateX(calc((1 - var(--p)) * 78deg)) scale(calc(var(--s) * (1 + var(--q) * 1.1))); }
+[data-fx=spin] .fx { transform: rotate(calc((1 - var(--p)) * -30deg)) scale(calc(var(--s) * (.45 + .55 * var(--p)) * (1 + var(--q) * 1.1))); }
+[data-fx=iris] .fx { opacity: calc(1 - var(--q)); clip-path: circle(calc(var(--p) * 150%) at 50% 50%); }
+[data-fx=doors] .fx { opacity: calc(var(--c) * (1 - var(--q))); }
+.stage[data-fx=doors]::before, .stage[data-fx=doors]::after { content: ''; position: absolute; top: 0; bottom: 0; width: 50.5%; z-index: 5; pointer-events: none;
+  background: #0B0B14 repeating-linear-gradient(0deg, transparent 0 46px, rgba(255,255,255,.06) 46px 48px); }
+.stage[data-fx=doors]::before { left: 0; border-right: 6px solid var(--a); transform: translateX(calc((var(--d) - 1) * 102%)); }
+.stage[data-fx=doors]::after { right: 0; border-left: 6px solid var(--a); transform: translateX(calc((1 - var(--d)) * 102%)); }
+
+/* ---------- handmade bits: paper, tape, stamps, ink ---------- */
+.hand { font-family: 'Nanum Pen Script', cursive; }
+.font-serif { font-style: normal; font-weight: 900; text-transform: uppercase; letter-spacing: .005em; }
+.rough { filter: url(#rough); }
+.paper { background-color: #F3ECDD; color: #17182B; border-radius: 3px; box-shadow: 8px 10px 0 rgba(0,0,0,.38);
+  background-image: linear-gradient(rgba(40,70,140,.1) 1px, transparent 1px), linear-gradient(90deg, rgba(40,70,140,.1) 1px, transparent 1px); background-size: 22px 22px; }
+.tape { position: absolute; top: -13px; left: 50%; width: 104px; height: 26px; background: rgba(255,226,140,.82); transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.tape.corner { left: auto; right: -30px; top: 10px; transform: rotate(38deg); width: 84px; }
+.stamp { display: inline-block; border: 3px solid var(--a); outline: 1.5px solid var(--a); outline-offset: 3px; border-radius: 5px; color: var(--a);
+  padding: 7px 14px 5px; font: 700 16px/1.15 'Big Shoulders Stencil Display', 'Big Shoulders Display', sans-serif; letter-spacing: .09em; text-transform: uppercase; text-align: center;
+  transform: rotate(-5deg); opacity: .9; filter: url(#rough); }
+.mark { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--m) 38%, transparent) 58%); padding: 0 2px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border: 2px solid #0B0B14; border-radius: 5px; background: var(--a); color: #0B0B14;
+  font-weight: 600; box-shadow: 4px 4px 0 #0B0B14; transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #0B0B14; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #0B0B14; }
+.btn.ink { background: #17182B; color: #F3ECDD; }
+.link { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; text-decoration-color: var(--a); }
+.link:hover { color: var(--a); }
+.hatch { background: repeating-linear-gradient(45deg, transparent 0 5px, rgba(23,24,43,.28) 5px 6.5px); }
+
+.letter { display: inline-block; transition: transform .35s cubic-bezier(.3,1.6,.5,1), color .3s; }
+.letter:hover { transform: translateY(-12px) rotate(-6deg); color: var(--a); }
+.flicker { animation: flame .14s ease-in-out infinite alternate; }
+.rail-flame { transform: scaleY(calc(.25 + var(--v) * 3.2)); }
+input[type=range] { accent-color: var(--m); }
+
+@keyframes flame { from { transform: scaleY(.8) } to { transform: scaleY(1.15) } }
+@keyframes shake { 0% { transform: translate(2px,1px) } 25% { transform: translate(-2px,-1px) } 50% { transform: translate(1px,-2px) } 75% { transform: translate(-1px,2px) } 100% { transform: translate(2px,1px) } }
+@keyframes flash { 0% { opacity: 0; transform: scale(.2) } 45% { opacity: .95; transform: scale(1.6) } 100% { opacity: 0; transform: scale(3) } }
+@keyframes twirl { 0%,100% { transform: rotate(-12deg) scale(1) } 50% { transform: rotate(12deg) scale(1.12) } }
+@keyframes orbit { to { transform: rotate(360deg) } }
+@keyframes hover-y { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-12px) } }
+@keyframes pop { 0% { transform: scale(.3); opacity: 0 } 60% { transform: scale(1.15); opacity: 1 } 100% { transform: scale(1); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; } }
